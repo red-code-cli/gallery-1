@@ -1,74 +1,810 @@
 {
   "models": [
     {
-      "name": "Gemma-3n-E2B-it-int4",
-      "modelId": "google/gemma-3n-E2B-it-litert-preview",
-      "modelFile": "gemma-3n-E2B-it-int4.task",
-      "description": "Preview version of [Gemma 3n E2B](https://ai.google.dev/gemma/docs/gemma-3n) ready for deployment on Android using the [MediaPipe LLM Inference API](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference). The current checkpoint only supports text and vision input, with 4096 context length.",
-      "sizeInBytes": 3136226711,
-      "estimatedPeakMemoryInBytes": 5905580032,
-      "version": "20250520",
+      "name": "Gemma-4-E4B-it-Abliterated",
+      "modelId": "olekk/gemma-4-E4B-it-abliterated-litert-lm",
+      "modelFile": "gemma-4-E4B-it-abliterated.litertlm",
+      "description": "Most powerful flagship **uncensored / abliterated** Gemma 4 E4B model for Android (in-place refusal-removed weights with Vision, Audio, Thinking & MTP speculative decoding intact, 32K context).",
+      "sizeInBytes": 3659530240,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "a4eecccd3b0ba1777660180cda60a396eedcb8aa",
+      "uncensored": true,
       "llmSupportImage": true,
+      "llmSupportAudio": true,
+      "capabilities": [
+        "llm_thinking",
+        "speculative_decoding"
+      ],
       "defaultConfig": {
         "topK": 64,
         "topP": 0.95,
         "temperature": 1.0,
-        "maxTokens": 4096,
-        "accelerators": "cpu,gpu"
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
       },
-      "taskTypes": ["llm_chat", "llm_prompt_lab", "llm_ask_image"]
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat",
+        "llm_ask_image",
+        "llm_ask_audio"
+      ],
+      "bestForTaskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat",
+        "llm_ask_image",
+        "llm_ask_audio"
+      ],
+      "capabilityToTaskTypes": {
+        "llm_thinking": [
+          "llm_chat",
+          "llm_ask_image",
+          "llm_ask_audio"
+        ],
+        "speculative_decoding": [
+          "llm_chat",
+          "llm_ask_image",
+          "llm_ask_audio",
+          "llm_prompt_lab"
+        ]
+      }
     },
     {
-      "name": "Gemma-3n-E4B-it-int4",
-      "modelId": "google/gemma-3n-E4B-it-litert-preview",
-      "modelFile": "gemma-3n-E4B-it-int4.task",
-      "description": "Preview version of [Gemma 3n E4B](https://ai.google.dev/gemma/docs/gemma-3n) ready for deployment on Android using the [MediaPipe LLM Inference API](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference). The current checkpoint only supports text and vision input, with 4096 context length.",
-      "sizeInBytes": 4405655031,
-      "estimatedPeakMemoryInBytes": 6979321856,
-      "version": "20250520",
+      "name": "Gemma-4-E4B-it-Ultra-Uncensored-Heretic",
+      "modelId": "RoundRobin237/Gemma4-E4B-it-ultra-uncensored-heretic-GSQ-RCO-LiteRT_LM",
+      "modelFile": "gemma-4-E4B-it-ultra-uncensored-heretic-gsq-rco-int2-mixed-mtp-vision-64k-ring2048-headsplit-mask.litertlm",
+      "description": "Ultra-uncensored Heretic Gemma 4 E4B build with GSQ-RCO mixed-precision quantization, Vision encoder, Thinking & MTP speculative decoding (64K context).",
+      "sizeInBytes": 3631742976,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "658c3d694388023bf58dd501023cb3a6338ab471",
+      "uncensored": true,
       "llmSupportImage": true,
+      "llmSupportAudio": false,
+      "capabilities": [
+        "llm_thinking",
+        "speculative_decoding"
+      ],
       "defaultConfig": {
         "topK": 64,
         "topP": 0.95,
         "temperature": 1.0,
-        "maxTokens": 4096,
-        "accelerators": "cpu,gpu"
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
       },
-      "taskTypes": ["llm_chat", "llm_prompt_lab", "llm_ask_image"]
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat",
+        "llm_ask_image"
+      ],
+      "capabilityToTaskTypes": {
+        "llm_thinking": [
+          "llm_chat",
+          "llm_ask_image"
+        ],
+        "speculative_decoding": [
+          "llm_chat",
+          "llm_ask_image",
+          "llm_prompt_lab"
+        ]
+      }
     },
     {
-      "name": "Gemma3-1B-IT q4",
-      "modelId": "litert-community/Gemma3-1B-IT",
-      "modelFile": "Gemma3-1B-IT_multi-prefill-seq_q4_ekv2048.task",
-      "description": "A variant of [google/Gemma-3-1B-IT](https://huggingface.co/google/Gemma-3-1B-IT) with 4-bit quantization ready for deployment on Android using the [MediaPipe LLM Inference API](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference)",
-      "sizeInBytes": 554661246,
-      "estimatedPeakMemoryInBytes": 2147483648,
-      "version": "20250514",
+      "name": "Huihui-Gemma-4-E4B-Abliterated",
+      "modelId": "vokash3/Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated-LiteRT-LM",
+      "modelFile": "Huihui-gemma-4-E4B-it-qat-q4_0-unquantized-abliterated.litertlm",
+      "description": "Huihui QAT Q4 abliterated Gemma 4 E4B multimodal model with Vision & Thinking support.",
+      "sizeInBytes": 4309601504,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "589264087504a74d02b6c54c1f71e2e99f14963a",
+      "uncensored": true,
+      "llmSupportImage": true,
+      "llmSupportAudio": false,
+      "capabilities": [
+        "llm_thinking"
+      ],
       "defaultConfig": {
         "topK": 64,
         "topP": 0.95,
         "temperature": 1.0,
-        "maxTokens": 1024,
-        "accelerators": "gpu,cpu"
+        "maxContextLength": 4096,
+        "maxTokens": 2048,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
       },
-      "taskTypes": ["llm_chat", "llm_prompt_lab"]
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_ask_image"
+      ],
+      "capabilityToTaskTypes": {
+        "llm_thinking": [
+          "llm_chat",
+          "llm_ask_image"
+        ]
+      }
     },
     {
-      "name": "Qwen2.5-1.5B-Instruct q8",
-      "modelId": "litert-community/Qwen2.5-1.5B-Instruct",
-      "modelFile": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task",
-      "description": "A variant of [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) with 8-bit quantization ready for deployment on Android using the [MediaPipe LLM Inference API](https://ai.google.dev/edge/mediapipe/solutions/genai/llm_inference)",
-      "sizeInBytes": 1625493432,
-      "estimatedPeakMemoryInBytes": 2684354560,
-      "version": "20250514",
+      "name": "SuperGemma4-E4B-Abliterated",
+      "modelId": "typomonster/supergemma4-e4b-abliterated-litert-lm",
+      "modelFile": "supergemma4-e4b-abliterated.litertlm",
+      "description": "SuperGemma 4 E4B Abliterated fine-tuned uncensored model packaged for LiteRT-LM with Vision & Thinking.",
+      "sizeInBytes": 3654467584,
+      "minDeviceMemoryInGb": 12,
+      "commitHash": "3cb37a0fe1688c84cdb9faaa273052d82b8ca68b",
+      "uncensored": true,
+      "llmSupportImage": true,
+      "llmSupportAudio": false,
+      "capabilities": [
+        "llm_thinking"
+      ],
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat",
+        "llm_ask_image"
+      ],
+      "capabilityToTaskTypes": {
+        "llm_thinking": [
+          "llm_chat",
+          "llm_ask_image"
+        ]
+      }
+    },
+    {
+      "name": "Qwen3-4B-Abliterated",
+      "modelId": "internetov1488/qwen3-4b-abliterated-litertlm",
+      "modelFile": "model.litertlm",
+      "description": "Uncensored / abliterated Qwen 3 4B model optimized for high-RAM devices (10 GB+ RAM).",
+      "sizeInBytes": 4450137008,
+      "minDeviceMemoryInGb": 10,
+      "commitHash": "5f06f6fa7774a81c3bde099effaa3734aba805f1",
+      "uncensored": true,
       "defaultConfig": {
         "topK": 40,
         "topP": 0.95,
+        "temperature": 0.7,
+        "maxTokens": 2048,
+        "accelerators": "gpu,cpu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat"
+      ]
+    },
+    {
+      "name": "Gemma-4-E2B-it-Abliterated",
+      "modelId": "csabag76/gemma-4-E2B-it-abliterated-litert-lm",
+      "modelFile": "gemma-4-E2B-it-abliterated.litertlm",
+      "description": "Best 8 GB RAM **uncensored / abliterated** Gemma 4 E2B multimodal model with Vision, Audio, Thinking & MTP speculative decoding intact (32K context).",
+      "sizeInBytes": 2588147712,
+      "minDeviceMemoryInGb": 8,
+      "commitHash": "6e6d6e68ab2ff9873e01d69d6c3421658fb4c840",
+      "uncensored": true,
+      "llmSupportImage": true,
+      "llmSupportAudio": true,
+      "capabilities": [
+        "llm_thinking",
+        "speculative_decoding"
+      ],
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
         "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu",
+        "visionAccelerator": "gpu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat",
+        "llm_ask_image",
+        "llm_ask_audio"
+      ],
+      "bestForTaskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat",
+        "llm_ask_image",
+        "llm_ask_audio"
+      ],
+      "capabilityToTaskTypes": {
+        "llm_thinking": [
+          "llm_chat",
+          "llm_ask_image",
+          "llm_ask_audio"
+        ],
+        "speculative_decoding": [
+          "llm_chat",
+          "llm_ask_image",
+          "llm_ask_audio",
+          "llm_prompt_lab"
+        ]
+      }
+    },
+    {
+      "name": "Gemma-4-E2B-it-Uncensored-MAX",
+      "modelId": "PeppX/gemma-4-e2b-uncensored-litertlm",
+      "modelFile": "gemma-4-E2B-it-Uncensored-MAX.litertlm",
+      "description": "Fast INT4 text-only uncensored Gemma 4 E2B Uncensored-MAX model with 32K context for 8 GB+ RAM devices.",
+      "sizeInBytes": 2550041824,
+      "minDeviceMemoryInGb": 8,
+      "commitHash": "0adcc4e5497d0bd4202a7a6f2c72c00d1a0d4be9",
+      "uncensored": true,
+      "defaultConfig": {
+        "topK": 64,
+        "topP": 0.95,
+        "temperature": 1.0,
+        "maxContextLength": 32000,
+        "maxTokens": 4000,
+        "accelerators": "gpu,cpu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat"
+      ]
+    },
+    {
+      "name": "Qwen2.5-3B-Abliterated",
+      "modelId": "Sean1357/qwen2.5-3b-abliterated-litertlm",
+      "modelFile": "model.litertlm",
+      "description": "Abliterated Qwen 2.5 3B Instruct model for uncensored on-device chat and coding on 8 GB+ RAM devices.",
+      "sizeInBytes": 3119668224,
+      "minDeviceMemoryInGb": 8,
+      "commitHash": "c5ef978c0a32d336a39ffef6b84d50eaee7d8ff5",
+      "uncensored": true,
+      "defaultConfig": {
+        "topK": 40,
+        "topP": 0.95,
+        "temperature": 0.8,
         "maxTokens": 1024,
+        "accelerators": "gpu,cpu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab"
+      ]
+    },
+    {
+      "name": "Qwen2.5-1.5B-Instruct-Uncensored",
+      "modelId": "Shaurya2020/Qwen2.5-1.5B-Instruct-uncensored-litert",
+      "modelFile": "Qwen2.5-1.5B-Instruct-uncensored_dynamic_wi8_afp32_ekv1280.litertlm",
+      "description": "Lightweight uncensored Qwen 2.5 1.5B model tuned for 4 GB - 6 GB+ RAM devices.",
+      "sizeInBytes": 1802859440,
+      "minDeviceMemoryInGb": 4,
+      "commitHash": "3be3dd861757702033192e2789d6fc8e854a6234",
+      "uncensored": true,
+      "defaultConfig": {
+        "topK": 40,
+        "topP": 0.95,
+        "temperature": 0.8,
+        "maxTokens": 1024,
+        "accelerators": "cpu,gpu"
+      },
+      "taskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat"
+      ],
+      "bestForTaskTypes": [
+        "llm_chat",
+        "llm_prompt_lab",
+        "llm_agent_chat"
+      ]
+    },
+    {
+      "name": "EmbeddingGemma-2",
+      "modelId": "litert-community/embeddinggemma-2-740m-litert-lm",
+      "modelFile": "embeddinggemma-2-740m.litertlm",
+      "description": "A variant of EmbeddingGemma 2 ready for deployment on Android using MediaPipe [UniversalEmbedder](https://developers.google.com/edge/mediapipe/solutions/retrieval/universal_embedder), [SemanticRetriever](https://developers.google.com/edge/mediapipe/solutions/retrieval/semantic_retriever), and [DecisionMaker](https://developers.google.com/edge/mediapipe/solutions/decision/decision_maker). It is a multimodal embedding model with image, audio, video, and text understanding.",
+      "sizeInBytes": 484622336,
+      "commitHash": "86b903a293f96d042bb92e1b7af333d94114458f",
+      "taskTypes": [
+        "smart_album",
+        "video_moment_finder",
+        "decision_lab"
+      ],
+      "bestForTaskTypes": [
+        "smart_album",
+        "video_moment_finder",
+        "decision_lab"
+      ],
+      "extraDataFiles": [
+        {
+          "name": "sample images",
+          "url": "https://dl.google.com/google-ai-edge-gallery/android/smart_album/20260911/samples.zip",
+          "downloadFileName": "samples.zip",
+          "sizeInBytes": 15261357,
+          "targetTaskTypes": [
+            "smart_album"
+          ]
+        }
+      ],
+      "defaultConfig": {
+        "accelerators": "gpu,cpu"
+      },
+      "variantLabel": "GPU"
+    },
+    {
+      "name": "Magic touch",
+      "modelId": "magic_touch",
+      "modelFile": "interactive_segmentation.task",
+      "description": "This model identifies segments given image coordinates for an area of interest. The model uses a Convolutional Neural Network, similar to a MobileNetV3 architecture, with a customized decoder.",
+      "url": "https://storage.googleapis.com/mediapipe-models/interactive_segmenter_v2/magic_touch/int8/latest/interactive_segmentation.task",
+      "sizeInBytes": 30525312,
+      "commitHash": "20260810",
+      "taskTypes": [
+        "mp_scrapbook"
+      ],
+      "bestForTaskTypes": [
+        "mp_scrapbook"
+      ]
+    },
+    {
+      "name": "ML Kit TTS",
+      "modelId": "",
+      "modelFile": "system-managed",
+      "commitHash": "",
+      "taskTypes": [],
+      "bestForTaskTypes": [
+        "tts"
+      ],
+      "modelType": "tts",
+      "runtimeType": "mlkit_speech",
+      "deviceRequirement": "mlkit_tts",
+      "description": "High-quality expressive on-device text-to-speech powered by ML Kit.",
+      "sizeInBytes": 0,
+      "learnMoreUrl": "https://developers.google.com/ml-kit/genai/text-to-speech/android",
+      "ttsConfig": {
+        "engineModelId": "mlkit_tts",
+        "defaultVoice": "Puck",
+        "languages": [
+          "da-DK",
+          "de-DE",
+          "en-GB",
+          "en-US",
+          "es-ES",
+          "es-US",
+          "fr-CA",
+          "fr-FR",
+          "hi-IN",
+          "id-ID",
+          "it-IT",
+          "ja-JP",
+          "ko-KR",
+          "nb-NO",
+          "nl-NL",
+          "pl-PL",
+          "pt-BR",
+          "ru-RU",
+          "sv-SE",
+          "tr-TR"
+        ]
+      }
+    },
+    {
+      "name": "Kokoro 82M (TTS)",
+      "modelId": "litert-community/Kokoro-82M",
+      "modelFile": "kokoro_int8_gpu_fp16.litertlm",
+      "description": "Kokoro 82M open-weight on-device text-to-speech model.",
+      "sizeInBytes": 294750530,
+      "minDeviceMemoryInGb": 4,
+      "commitHash": "81e43a025bccabcbbd487f08bc3ebd65b5fc7295",
+      "modelType": "tts",
+      "ttsConfig": {
+        "engineModelId": "mediapipe_kokoro_82m",
+        "defaultVoice": "af_heart",
+        "languages": [
+          "en-US",
+          "en-GB",
+          "es-ES",
+          "fr-FR",
+          "hi-IN",
+          "it-IT",
+          "pt-BR",
+          "ja-JP",
+          "zh-CN"
+        ]
+      },
+      "defaultConfig": {
+        "topK": 0,
+        "topP": 0.0,
+        "temperature": 0.0,
+        "maxTokens": 0,
+        "accelerators": "gpu,cpu"
+      },
+      "learnMoreUrl": "https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech",
+      "taskTypes": []
+    },
+    {
+      "name": "PocketTTS 100M (TTS)",
+      "modelId": "litert-community/pocket-tts",
+      "modelFile": "pocket_tts_int8.litertlm",
+      "description": "PocketTTS 100M multilingual on-device text-to-speech model.",
+      "sizeInBytes": 760061960,
+      "minDeviceMemoryInGb": 4,
+      "commitHash": "bca93d6756489f9403f94d66826cfa65f80023a1",
+      "modelType": "tts",
+      "ttsConfig": {
+        "engineModelId": "mediapipe_pocket_tts_100m",
+        "defaultVoice": "alba",
+        "languages": [
+          "en-US",
+          "fr-FR",
+          "de-DE",
+          "es-ES",
+          "it-IT",
+          "pt-BR",
+          "nl-NL"
+        ]
+      },
+      "defaultConfig": {
+        "topK": 0,
+        "topP": 0.0,
+        "temperature": 0.0,
+        "maxTokens": 0,
         "accelerators": "cpu"
       },
-      "taskTypes": ["llm_chat", "llm_prompt_lab"]
+      "learnMoreUrl": "https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech",
+      "taskTypes": []
+    },
+    {
+      "name": "Phonon 31M (TTS)",
+      "modelId": "litert-community/phonon-31m-en",
+      "modelFile": "phonon_int8.litertlm",
+      "description": "Phonon 31M open-weight on-device text-to-speech model.",
+      "sizeInBytes": 87205888,
+      "minDeviceMemoryInGb": 4,
+      "commitHash": "5831f6fe488a37eae179c2a22bb297f9bc175a5c",
+      "modelType": "tts",
+      "ttsConfig": {
+        "engineModelId": "mediapipe_phonon_31m",
+        "defaultVoice": "freya",
+        "languages": [
+          "en-US"
+        ]
+      },
+      "defaultConfig": {
+        "topK": 0,
+        "topP": 0.0,
+        "temperature": 0.0,
+        "maxTokens": 0,
+        "accelerators": "cpu"
+      },
+      "learnMoreUrl": "https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech",
+      "taskTypes": []
+    },
+    {
+      "name": "ML Kit ASR (Basic)",
+      "modelId": "mlkit_asr_basic",
+      "modelFile": "system-managed",
+      "commitHash": "",
+      "taskTypes": [],
+      "modelType": "asr",
+      "asrConfig": {
+        "languages": [
+          "en-US",
+          "fr-FR",
+          "it-IT",
+          "de-DE",
+          "es-ES",
+          "hi-IN",
+          "ja-JP",
+          "pt-BR",
+          "tr-TR",
+          "pl-PL",
+          "cmn-Hans-CN",
+          "ko-KR",
+          "cmn-Hant-TW",
+          "ru-RU",
+          "vi-VN"
+        ]
+      },
+      "runtimeType": "mlkit_asr",
+      "description": "Legacy speech recognition API for converting speech to text using ML Kit.",
+      "sizeInBytes": 0,
+      "learnMoreUrl": "https://developers.google.com/ml-kit/genai/speech-recognition/android"
+    },
+    {
+      "name": "ML Kit ASR (Advanced)",
+      "modelId": "mlkit_asr_advanced",
+      "modelFile": "system-managed",
+      "commitHash": "",
+      "taskTypes": [],
+      "bestForTaskTypes": [
+        "asr"
+      ],
+      "modelType": "asr",
+      "asrConfig": {
+        "languages": [
+          "en-US",
+          "ko-KR",
+          "es-ES",
+          "fr-FR",
+          "de-DE",
+          "it-IT",
+          "pt-PT",
+          "cmn-Hans-CN",
+          "cmn-Hant-TW",
+          "ja-JP",
+          "th-TH",
+          "ru-RU",
+          "nl-NL",
+          "da-DK",
+          "sv-SE",
+          "pl-PL",
+          "hi-IN",
+          "vi-VN",
+          "id-ID",
+          "ar-SA",
+          "tr-TR"
+        ]
+      },
+      "runtimeType": "mlkit_asr",
+      "deviceRequirement": "mlkit_asr_advanced",
+      "description": "High-quality speech recognition API for converting speech to text using ML Kit.",
+      "sizeInBytes": 0,
+      "learnMoreUrl": "https://developers.google.com/ml-kit/genai/speech-recognition/android"
+    },
+    {
+      "name": "Parakeet TDT 0.6B ASR",
+      "modelId": "litert-community/parakeet-tdt-0.6b-v3",
+      "modelFile": "parakeet_tdt_0.6b_v3_5s_i8_stateful.litertlm",
+      "description": "Open-weight NVIDIA Parakeet TDT 0.6B v3 on-device ASR model.",
+      "sizeInBytes": 614588752,
+      "minDeviceMemoryInGb": 4,
+      "commitHash": "3ce205aa928f443f423214195cfe83ebe4802826",
+      "modelType": "asr",
+      "asrConfig": {
+        "languages": [
+          "bg-BG",
+          "hr-HR",
+          "cs-CZ",
+          "da-DK",
+          "nl-NL",
+          "en-US",
+          "et-EE",
+          "fi-FI",
+          "fr-FR",
+          "de-DE",
+          "el-GR",
+          "hu-HU",
+          "it-IT",
+          "lv-LV",
+          "lt-LT",
+          "mt-MT",
+          "pl-PL",
+          "pt-PT",
+          "ro-RO",
+          "ru-RU",
+          "sk-SK",
+          "sl-SI",
+          "es-ES",
+          "sv-SE",
+          "uk-UA"
+        ]
+      },
+      "defaultConfig": {
+        "topK": 0,
+        "topP": 0.0,
+        "temperature": 0.0,
+        "maxTokens": 0,
+        "accelerators": "gpu,cpu"
+      },
+      "learnMoreUrl": "https://developers.google.com/edge/mediapipe/solutions/audio/audio_transcriber",
+      "taskTypes": []
     }
-  ]
+  ],
+  "deviceRequirements": {
+    "mlkit_tts": {
+      "allowedDeviceGroups": [
+        {
+          "groupName": "MlkitTtsPixel8",
+          "description": "Pixel 8, Pixel 8 Pro, Pixel 8a (Tensor G3)",
+          "deviceModels": [
+            "Pixel 8",
+            "Pixel 8 Pro",
+            "Pixel 8a"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsPixel9",
+          "description": "Pixel 9 family, Pixel 9a, Pixel 10a (Tensor G4)",
+          "deviceModels": [
+            "Pixel 9",
+            "Pixel 9 Pro",
+            "Pixel 9 Pro XL",
+            "Pixel 9 Pro Fold",
+            "Pixel 9a",
+            "Pixel 10a"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsPixel10",
+          "description": "Pixel 10 family (Tensor G5)",
+          "deviceModels": [
+            "Pixel 10",
+            "Pixel 10 Pro",
+            "Pixel 10 Pro XL",
+            "Pixel 10 Pro Fold"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsPixel11",
+          "description": "Pixel 11 family (Tensor G6)",
+          "deviceModels": [
+            "Pixel 11",
+            "Pixel 11 Pro",
+            "Pixel 11 Pro XL",
+            "Pixel 11 Pro Fold"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsSamsungS25",
+          "description": "Galaxy S25, Galaxy S25+, Galaxy S25 Ultra",
+          "deviceModels": [
+            "SM-S9310",
+            "SM-S931B",
+            "SM-S931N",
+            "SM-S931Q",
+            "SM-S931U",
+            "SM-S931U1",
+            "SM-S931W",
+            "SM-S931Z",
+            "SC-51F",
+            "SCG31",
+            "SM-S9360",
+            "SM-S936B",
+            "SM-S936N",
+            "SM-S936U",
+            "SM-S936U1",
+            "SM-S936W",
+            "SM-S9380",
+            "SM-S938B",
+            "SM-S938N",
+            "SM-S938Q",
+            "SM-S938U",
+            "SM-S938U1",
+            "SM-S938W",
+            "SM-S938Z",
+            "SC-52F",
+            "SCG32"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsSamsungS26",
+          "description": "Galaxy S26, Galaxy S26+, Galaxy S26 Ultra (QC 8850 and Exynos 2600)",
+          "deviceModels": [
+            "SM-S948U",
+            "SM-S948B",
+            "SM-S948W",
+            "SM-S948U1",
+            "SM-S948N",
+            "SM-S948C",
+            "SM-S948Q",
+            "SM-S948Z",
+            "SC-53G",
+            "SCG37",
+            "SM-S9480",
+            "SM-S947U",
+            "SM-S947W",
+            "SM-S947U1",
+            "SM-S947Q",
+            "SM-S947Z",
+            "SC-52G",
+            "SM-S947C",
+            "SCG38",
+            "SM-S9470",
+            "SM-S947B",
+            "SM-S947N",
+            "SM-S942U",
+            "SM-S942W",
+            "SM-S942U1",
+            "SM-S942Q",
+            "SM-S942Z",
+            "SM-S9420",
+            "SC-51G",
+            "SM-S942C",
+            "SCG36",
+            "SM-S942B",
+            "SM-S942N"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsSamsungZFlip8",
+          "description": "Galaxy Z Flip8",
+          "deviceModels": [
+            "SM-F776U",
+            "SM-F776U1",
+            "SM-F776W",
+            "SM-F776B",
+            "SM-F776N",
+            "SM-F7760",
+            "SC-55G",
+            "SCG40",
+            "SM-F776C",
+            "SM-F776Z",
+            "SM-F776Q"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsSamsungZFold8",
+          "description": "Galaxy Z Fold8",
+          "deviceModels": [
+            "SM-F971U",
+            "SM-F971U1",
+            "SM-F971W",
+            "SM-F971B",
+            "SM-F971N",
+            "SM-F9710",
+            "SC-57G",
+            "SCG41",
+            "SM-F971C",
+            "SM-F971Z",
+            "SM-F971Q"
+          ]
+        },
+        {
+          "groupName": "MlkitTtsSamsungZFold8Ultra",
+          "description": "Galaxy Z Fold8 Ultra",
+          "deviceModels": [
+            "SM-F976U",
+            "SM-F976U1",
+            "SM-F976W",
+            "SM-F976B",
+            "SM-F976N",
+            "SM-F9760",
+            "SM-W9027",
+            "SC-56G",
+            "SCG39",
+            "SM-F976C",
+            "SM-F976Z",
+            "SM-F976Q"
+          ]
+        }
+      ]
+    },
+    "mlkit_asr_advanced": {
+      "allowedDeviceGroups": [
+        {
+          "groupName": "MlkitAsrAdvancedPixel10",
+          "description": "Pixel 10 family (excludes Pixel 10a)",
+          "deviceModels": [
+            "Pixel 10",
+            "Pixel 10 Pro",
+            "Pixel 10 Pro XL",
+            "Pixel 10 Pro Fold"
+          ]
+        },
+        {
+          "groupName": "MlkitAsrAdvancedPixel11",
+          "description": "Pixel 11 family",
+          "deviceModels": [
+            "Pixel 11",
+            "Pixel 11 Pro",
+            "Pixel 11 Pro XL",
+            "Pixel 11 Pro Fold"
+          ]
+        }
+      ]
+    }
+  }
 }
