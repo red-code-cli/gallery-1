@@ -64,6 +64,28 @@ fun HfModelItemProto.isDeviceCompatible(): Boolean {
   return files.any { isFileCompatibleWithDevice(it) }
 }
 
+/**
+ * Checks if the model card has at least one file compatible with both current device hardware and
+ * the device's RAM threshold ([deviceRamBytes]).
+ */
+fun HfModelItemProto.isDeviceMemoryCompatible(deviceRamBytes: Long?): Boolean {
+  return getCompatibleDeviceModelFiles(deviceRamBytes).isNotEmpty()
+}
+
+private val HF_UNCENSORED_KEYWORDS =
+  listOf("uncensored", "abliterated", "heretic", "unfiltered", "nsfw")
+
+/** Checks if the Hugging Face model card represents an uncensored / abliterated model. */
+fun HfModelItemProto.isUncensored(): Boolean {
+  if (HF_UNCENSORED_KEYWORDS.any { id.contains(it, ignoreCase = true) }) {
+    return true
+  }
+  if (HF_UNCENSORED_KEYWORDS.any { description.contains(it, ignoreCase = true) }) {
+    return true
+  }
+  return tagsList.any { tag -> HF_UNCENSORED_KEYWORDS.any { tag.contains(it, ignoreCase = true) } }
+}
+
 /** Returns true if model is published by the official litert-community org. */
 fun HfModelItemProto.isCommunityRecommended(): Boolean {
   return author.equals("litert-community", ignoreCase = true) || id.startsWith("litert-community/")
