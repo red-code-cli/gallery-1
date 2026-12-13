@@ -131,6 +131,7 @@ data class AllowedModel(
   val ttsConfig: AllowedTtsConfig? = null,
   val asrConfig: AllowedAsrConfig? = null,
   val learnMoreUrl: String? = null,
+  val uncensored: Boolean? = null,
   /**
    * Name of the device-requirement set this model needs, a key of
    * [ModelAllowlist.deviceRequirements]. AICore models without one use
@@ -371,12 +372,26 @@ data class AllowedModel(
       capabilityToTaskTypes = capabilityToTaskTypes ?: emptyMap(),
       bestForTaskIds = resolvedBestForTaskIds,
       metadata = metadata ?: ModelMetadata(),
+      isUncensored =
+        uncensored
+          ?: (containsUncensoredKeyword(name) ||
+            containsUncensoredKeyword(modelId) ||
+            containsUncensoredKeyword(description)),
     )
   }
 
   override fun toString(): String {
     return "$modelId/$modelFile"
   }
+}
+
+private val UNCENSORED_KEYWORDS =
+  listOf("uncensored", "abliterated", "heretic", "unfiltered")
+
+fun containsUncensoredKeyword(text: String?): Boolean {
+  if (text.isNullOrBlank()) return false
+  val lower = text.lowercase()
+  return UNCENSORED_KEYWORDS.any { lower.contains(it) }
 }
 
 /**
