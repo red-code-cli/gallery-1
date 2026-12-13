@@ -71,10 +71,10 @@ fun isMemoryLow(context: Context, model: Model): Boolean {
   return if (activityManager != null && minDeviceMemoryInGb != null) {
     val memoryInfo = ActivityManager.MemoryInfo()
     activityManager.getMemoryInfo(memoryInfo)
-    var deviceMemInGb = memoryInfo.totalMem / BYTES_IN_GB
+    var deviceMemInGb = kotlin.math.ceil(memoryInfo.totalMem / BYTES_IN_GB)
     // API 34+ uses advertisedMem instead of totalMem for better accuracy.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-      deviceMemInGb = memoryInfo.advertisedMem / BYTES_IN_GB
+      deviceMemInGb = kotlin.math.ceil(memoryInfo.advertisedMem / BYTES_IN_GB)
     }
     Log.d(
       TAG,
