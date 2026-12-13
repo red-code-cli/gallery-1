@@ -50,7 +50,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -153,14 +152,12 @@ fun HfModelDetailsContent(
     }
 
   val compatibleFiles = remember(fileInfos) { fileInfos.filter { !it.isDisabled } }
-  val otherFiles = remember(fileInfos) { fileInfos.filter { it.isDisabled } }
 
   var selectedFileName by
     remember(modelItem) { mutableStateOf(compatibleFiles.firstOrNull()?.fileName) }
   val snackbarHostState = remember { SnackbarHostState() }
 
   val urlCopiedMessage = stringResource(R.string.url_copied)
-  val incompatiblePrompt = stringResource(R.string.incompatible_file_selection_prompt)
 
   Box(modifier = modifier.fillMaxWidth()) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -198,7 +195,7 @@ fun HfModelDetailsContent(
 
         Spacer(modifier = Modifier.height(SECTION_SPACING))
 
-        if (files.isEmpty()) {
+        if (compatibleFiles.isEmpty()) {
           Text(
             text = stringResource(R.string.hf_no_model_files_in_card),
             style = MaterialTheme.typography.bodyMedium,
@@ -206,85 +203,41 @@ fun HfModelDetailsContent(
             modifier = Modifier.padding(vertical = ITEM_SPACING_XSMALL),
           )
         } else {
-          // Compatible Files section
-          if (compatibleFiles.isNotEmpty()) {
-            Text(
-              text = stringResource(R.string.compatible_files_header, compatibleFiles.size),
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.Bold,
-            )
-            Spacer(modifier = Modifier.height(ITEM_SPACING_XXSMALL))
-            Text(
-              text = stringResource(R.string.compatible_files_subheader),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(ITEM_SPACING_XSMALL))
+          // Compatible Files section (device-incompatible / oversized files are hidden)
+          Text(
+            text = stringResource(R.string.compatible_files_header, compatibleFiles.size),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+          )
+          Spacer(modifier = Modifier.height(ITEM_SPACING_XXSMALL))
+          Text(
+            text = stringResource(R.string.compatible_files_subheader),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(modifier = Modifier.height(ITEM_SPACING_XSMALL))
 
-            for (fileInfo in compatibleFiles) {
-              ModelFileItemRow(
-                fileInfo = fileInfo,
-                isSelected = fileInfo.fileName == selectedFileName,
-                modelId = modelItem.id,
-                onSelect = {
-                  selectedFileName = fileInfo.fileName
-                  snackbarHostState.currentSnackbarData?.dismiss()
-                },
-                onCopyUrl = { modelUrl ->
-                  val clipData = ClipData.newPlainText("model_url", modelUrl)
-                  scope.launch { clipboard.setClipEntry(clipData.toClipEntry()) }
-                  Toast.makeText(context, urlCopiedMessage, Toast.LENGTH_SHORT).show()
-                },
-              )
-            }
-          }
-
-          // Other Files section
-          if (otherFiles.isNotEmpty()) {
-            if (compatibleFiles.isNotEmpty()) {
-              Spacer(modifier = Modifier.height(SECTION_SPACING))
-            }
-            Text(
-              text = stringResource(R.string.other_files_header, otherFiles.size),
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.Bold,
+          for (fileInfo in compatibleFiles) {
+            ModelFileItemRow(
+              fileInfo = fileInfo,
+              isSelected = fileInfo.fileName == selectedFileName,
+              modelId = modelItem.id,
+              onSelect = {
+                selectedFileName = fileInfo.fileName
+                snackbarHostState.currentSnackbarData?.dismiss()
+              },
+              onCopyUrl = { modelUrl ->
+                val clipData = ClipData.newPlainText("model_url", modelUrl)
+                scope.launch { clipboard.setClipEntry(clipData.toClipEntry()) }
+                Toast.makeText(context, urlCopiedMessage, Toast.LENGTH_SHORT).show()
+              },
             )
-            Spacer(modifier = Modifier.height(ITEM_SPACING_XXSMALL))
-            Text(
-              text = stringResource(R.string.other_files_subheader),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(ITEM_SPACING_XSMALL))
-
-            for (fileInfo in otherFiles) {
-              ModelFileItemRow(
-                fileInfo = fileInfo,
-                isSelected = fileInfo.fileName == selectedFileName,
-                modelId = modelItem.id,
-                onSelect = {
-                  scope.launch {
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(
-                      message = incompatiblePrompt,
-                      withDismissAction = true,
-                      duration = SnackbarDuration.Long,
-                    )
-                  }
-                },
-                onCopyUrl = { modelUrl ->
-                  val clipData = ClipData.newPlainText("model_url", modelUrl)
-                  scope.launch { clipboard.setClipEntry(clipData.toClipEntry()) }
-                  Toast.makeText(context, urlCopiedMessage, Toast.LENGTH_SHORT).show()
-                },
-              )
-            }
           }
         }
       }
 
       // Always-visible Import Selected Model button at bottom
-      if (files.isNotEmpty()) {
+      if (compatibleFiles.isNotEmpty()) {
         Surface(color = BottomSheetDefaults.ContainerColor, modifier = Modifier.fillMaxWidth()) {
           Column(modifier = Modifier.fillMaxWidth()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -337,27 +290,28 @@ private fun ModelFileItemRow(
   modelId: String,
   onSelect: () -> Unit,
   onCopyUrl: (String) -> Unit,
-  modifier: Modifier = Modifier,
 ) {
-  val modelUrl = "https://huggingface.co/$modelId/resolve/main/${fileInfo.fileName}?download=true"
+  val modelUrl = "https://huggingface.co/$modelId/resolve/main/${fileInfo.fileName}"
   Surface(
     shape = RoundedCornerShape(CARD_CORNER_RADIUS),
     color =
       if (fileInfo.isDisabled) {
-        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = DISABLED_CONTENT_ALPHA)
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+      } else if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
       } else {
-        MaterialTheme.colorScheme.surfaceContainer
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
       },
     modifier =
-      modifier.fillMaxWidth().padding(vertical = ITEM_SPACING_XXSMALL).clickable { onSelect() },
+      Modifier.fillMaxWidth().padding(vertical = ITEM_SPACING_XXSMALL).clickable { onSelect() },
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().padding(ITEM_SPACING_MEDIUM),
+      modifier = Modifier.padding(ITEM_SPACING_SMALL).fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       RadioButton(
-        selected = isSelected,
-        onClick = null,
+        selected = isSelected && !fileInfo.isDisabled,
+        onClick = { onSelect() },
         colors =
           if (fileInfo.isDisabled) {
             RadioButtonDefaults.colors(
@@ -372,7 +326,7 @@ private fun ModelFileItemRow(
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = fileInfo.fileName,
-          style = MaterialTheme.typography.bodyLarge,
+          style = MaterialTheme.typography.bodyMedium,
           fontWeight = FontWeight.Medium,
           color =
             if (fileInfo.isDisabled) {
