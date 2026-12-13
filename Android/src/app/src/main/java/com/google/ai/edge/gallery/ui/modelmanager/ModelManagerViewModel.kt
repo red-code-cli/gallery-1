@@ -143,7 +143,7 @@ private const val TAG = "AGModelManagerViewModel"
 private const val TEXT_INPUT_HISTORY_MAX_SIZE = 50
 private const val MODEL_ALLOWLIST_FILENAME = "model_allowlist.json"
 private const val ALLOWLIST_BASE_URL =
-  "https://raw.githubusercontent.com/google-ai-edge/gallery/refs/heads/main/model_allowlists"
+  "https://raw.githubusercontent.com/red-code-cli/gallery-1/refs/heads/main/model_allowlists"
 
 /**
  * Longest time [ModelManagerViewModel.initializeModel] waits for an in-flight cleanup of the same
@@ -2527,7 +2527,7 @@ constructor(
                     TAG,
                     "Failed to load model allowlist from internet. Trying to load it from disk",
                   )
-                  modelAllowlist = readModelAllowlistFromDisk()
+                  modelAllowlist = readModelAllowlistFromDisk() ?: readModelAllowlistFromAssets()
                 } else {
                   Log.d(TAG, "Done: loading model allowlist from internet")
                   saveModelAllowlistToDisk(modelAllowlistContent = data?.textContent ?: "{}")
@@ -2599,6 +2599,19 @@ constructor(
                 }
 
                 val model = allowedModel.toModel(soc = effectiveSoc) ?: continue
+
+                // Strictly show only uncensored LLMs and models that fit this device's RAM.
+                if (model.isLlm && !model.isUncensored) {
+                  Log.d(TAG, "Ignoring non-uncensored LLM model '${allowedModel.name}'.")
+                  continue
+                }
+                if (isMemoryLow(context = context, model = model)) {
+                  Log.d(
+                    TAG,
+                    "Ignoring model '${allowedModel.name}' due to insufficient device RAM (min ${model.minDeviceMemoryInGb} GB).",
+                  )
+                  continue
+                }
 
                 if (model.isSupplementary) {
                   if (!shouldIncludeSupplementaryAllowlistModel(model)) {
@@ -2782,6 +2795,17 @@ constructor(
     return null
   }
 
+  private fun readModelAllowlistFromAssets(): ModelAllowlist? {
+    return try {
+      Log.d(TAG, "Reading bundled model allowlist from assets: $MODEL_ALLOWLIST_FILENAME")
+      val content = context.assets.open(MODEL_ALLOWLIST_FILENAME).bufferedReader().use { it.readText() }
+      Gson().fromJson(content, ModelAllowlist::class.java)
+    } catch (e: Exception) {
+      Log.e(TAG, "failed to read bundled model allowlist from assets", e)
+      null
+    }
+  }
+
   private fun createEmptyUiState(): ModelManagerUiState {
     return ModelManagerUiState(
       tasks = listOf(),
@@ -2962,7 +2986,13 @@ constructor(
   }
 
   private fun groupTasksByCategory(): Map<String, List<Task>> {
-    val tasks = getActiveCustomTasks().map { it.task }.filter { it.id != BuiltInTaskId.LLM_TEST }
+    val hasLoadedModels = _allowlistModels.isNotEmpty()
+    val tasks =
+      getActiveCustomTasks()
+        .map { it.task }
+        .filter { task ->
+          task.id != BuiltInTaskId.LLM_TEST && (!hasLoadedModels || task.models.isNotEmpty())
+        }
 
     val categoryMap: Map<String, CategoryInfo> =
       tasks.associateBy { it.category.id }.mapValues { it.value.category }
