@@ -161,6 +161,9 @@ data class Model(
   /** (optional) Strongly-typed metadata for the model. See [ModelMetadata] for more details. */
   val metadata: ModelMetadata = ModelMetadata(),
 
+  /** Whether this model is an uncensored / abliterated build. */
+  val isUncensored: Boolean = false,
+
   // The following fields are managed by the app. Don't need to set manually.
   //
   var normalizedName: String = "",
