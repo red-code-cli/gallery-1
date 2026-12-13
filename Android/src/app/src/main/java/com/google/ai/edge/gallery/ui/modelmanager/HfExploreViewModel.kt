@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.modelmanager
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,15 +24,21 @@ import com.google.ai.edge.gallery.data.DataStoreRepository
 import com.google.ai.edge.gallery.data.OssModelImportLogger
 import com.google.ai.edge.gallery.di.IoDispatcher
 import com.google.ai.edge.gallery.huggingface.HuggingFaceApiClient
+import com.google.ai.edge.gallery.huggingface.getDeviceTotalRamBytes
+import com.google.ai.edge.gallery.huggingface.isDeviceMemoryCompatible
+import com.google.ai.edge.gallery.huggingface.isUncensored
 import com.google.ai.edge.gallery.proto.HfModelItemProto
 import com.google.ai.edge.gallery.proto.HfSortOptionProto
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +64,7 @@ data class HfExploreUiState(
 class HfExploreViewModel
 @Inject
 constructor(
+  @ApplicationContext private val context: Context,
   private val huggingFaceApiClient: HuggingFaceApiClient,
   private val dataStoreRepository: DataStoreRepository,
   @IoDispatcher private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -150,8 +158,31 @@ constructor(
     try {
       val accessToken =
         withContext(ioDispatcher) { dataStoreRepository.readAccessTokenData()?.accessToken }
+      val rawResults =
+        if (query.isBlank()) {
+          coroutineScope {
+            val uncensoredDeferred = async {
+              huggingFaceApiClient.searchModels(
+                query = "uncensored",
+                sort = sort,
+                accessToken = accessToken,
+              )
+            }
+            val abliteratedDeferred = async {
+              huggingFaceApiClient.searchModels(
+                query = "abliterated",
+                sort = sort,
+                accessToken = accessToken,
+              )
+            }
+            (uncensoredDeferred.await() + abliteratedDeferred.await()).distinctBy { it.id }
+          }
+        } else {
+          huggingFaceApiClient.searchModels(query = query, sort = sort, accessToken = accessToken)
+        }
+      val totalRam = getDeviceTotalRamBytes(context)
       val results =
-        huggingFaceApiClient.searchModels(query = query, sort = sort, accessToken = accessToken)
+        rawResults.filter { it.isUncensored() && it.isDeviceMemoryCompatible(totalRam) }
       _uiState.update { it.copy(models = results, isLoading = false, hasError = false) }
       if (isInitialLoad) {
         analyticsLogger.logModelListLoadSuccess()
